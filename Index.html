@@ -1,0 +1,1684 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZedFlix Zambia</title>
+<style>
+:root{--red:#e50914;--bg:#080808;--panel:#181818;--muted:#b3b3b3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif;overflow-x:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:5px;padding:11px 17px;background:var(--red);color:white;font-weight:bold}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#333}
+header{min-height:65px;background:#080808ed;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:10}
+.logo{font-size:27px;font-weight:1000;letter-spacing:-1px;color:var(--red)}
+.logo span{color:white}
+nav{display:flex;gap:10px;align-items:center}
+nav a{color:white;text-decoration:none;font-size:13px;padding:10px}
+nav a:hover{color:var(--red)}
+input,textarea,select{width:100%;padding:12px;border:1px solid #444;background:#222;color:white;border-radius:5px;outline:none}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--red)}
+main{padding:0 0 50px}
+.hero{min-height:440px;padding:55px 6%;background:linear-gradient(90deg,#080808 0%,#080808dd 35%,transparent 100%),linear-gradient(0deg,#080808 0%,transparent 60%),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85") center/cover;display:flex;align-items:center}
+.hero-content{max-width:550px}
+.hero-label{color:var(--red);font-weight:bold;letter-spacing:3px}
+.hero h1{font-size:clamp(38px,7vw,72px);margin:15px 0;text-transform:uppercase}
+.hero p{max-width:450px;color:#ddd;line-height:1.6;font-size:16px}
+.hero-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-buttons button{padding:13px 22px;font-size:15px}
+.hero-buttons .secondary{background:#ffffff35}
+.section{margin:35px 4%}
+.section h2{font-size:22px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.movie{cursor:pointer;min-width:0;transition:transform .2s}
+.movie:hover{transform:scale(1.04)}
+.poster{aspect-ratio:2/2.8;overflow:hidden;background:#222;border-radius:5px}
+.poster img{width:100%;height:100%;object-fit:cover}
+.movie h3{font-size:14px;margin:9px 0 4px}
+.movie p{font-size:12px;color:var(--muted);margin:0}
+.empty{color:var(--muted);padding:20px 0}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.plan{background:#181818;border:1px solid #444;border-radius:8px;padding:22px;text-align:center}
+.plan strong{font-size:32px;color:var(--red)}
+.plan p{color:#bbb}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:30;overflow:auto;padding:15px;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.box{width:100%;max-width:850px;background:#181818;border:1px solid #444;border-radius:9px;padding:22px;position:relative;margin:auto}
+.close{position:absolute;right:12px;top:12px;background:#333;font-size:20px;padding:7px 12px;z-index:2}
+.detail{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+.detail img{width:100%;height:320px;object-fit:cover;border-radius:5px}
+.detail h2{font-size:28px;margin-top:5px}
+.detail p{line-height:1.6;color:#ccc}
+.detail-meta{color:#aaa;font-size:14px}
+.player{width:100%;margin-top:18px;background:#000}
+.player video{width:100%;max-height:65vh;display:block;background:#000}
+.admin-box{max-width:1000px}
+.admin-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin:12px 0}
+.field label{display:block;font-size:13px;color:#ccc;margin-bottom:6px}
+.admin-list{margin-top:25px}
+.admin-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid #444;padding:12px 0}
+.admin-item img{width:55px;height:75px;object-fit:cover;border-radius:5px}
+.admin-item .info{flex:1;min-width:0}
+.admin-item p{font-size:12px;color:#aaa}
+.admin-actions{display:flex;gap:6px;flex-wrap:wrap}
+.admin-actions button{padding:8px 10px;font-size:12px}
+.notice{background:#332323;color:#ffb8b8;padding:12px;border-radius:6px;font-size:13px;line-height:1.5;margin:15px 0}
+.status-notice{background:#202020;color:#ddd;padding:12px;border-radius:6px;font-size:13px;line-height:1.5;margin:15px 0}
+footer{text-align:center;color:#aaa;padding:30px 10px;border-top:1px solid #333}
+.movie-actions{display:flex;gap:5px;margin-top:9px}
+.movie-actions button{flex:1;min-width:0;padding:8px 4px;font-size:11px}
+.movie-actions .saved{background:#333;color:#ffb8b8}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.section-heading small{color:#888;font-size:11px}
+#playerModal{background:#000;z-index:50;padding:0;display:none;align-items:stretch;justify-content:flex-start}
+#playerModal.show{display:flex}
+.player-screen{width:100%;min-height:100%;display:flex;flex-direction:column;background:#000}
+.player-header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;background:#111}
+.player-header h2{font-size:17px;margin:0}
+.player-header button{background:#333}
+.player-stage{flex:1;min-height:65vh;display:flex;align-items:center;justify-content:center;padding:10px}
+#mainVideo{width:100%;max-height:78vh;background:#000}
+.player-footer{text-align:center;color:#888;padding:18px;font-size:12px}
+.player-error{color:#ddd;text-align:center;padding:30px}
+.account-status{color:#aaa;font-size:13px;line-height:1.5;margin:12px 0}
+.account-info{background:#222;padding:13px;border-radius:6px;margin:15px 0;overflow-wrap:anywhere}
+.account-info p{color:#ccc;font-size:13px}
+.account-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.account-buttons button{flex:1}
+.forgot-link{display:block;width:100%;margin-top:16px;padding:5px;background:transparent;color:#ff555d;text-align:center;font-size:13px;font-weight:bold;cursor:pointer}
+.forgot-link:hover{text-decoration:underline}
+.categories{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.categories button{background:#333;padding:9px 13px}
+.categories button.active{background:var(--red)}
+.recovery-box{background:#202020;border:1px solid #555;padding:15px;border-radius:7px;margin:20px 0}
+.recovery-item{padding:8px 0;border-bottom:1px solid #444;font-size:13px;color:#ddd}
+.upload-progress{display:none;margin-top:10px;background:#333;height:8px;border-radius:5px;overflow:hidden}
+.upload-progress div{height:100%;width:0;background:var(--red);transition:width .2s}
+.upload-status{font-size:12px;color:#bbb;margin-top:7px;min-height:18px}
+.admin-management{background:#202020;border:1px solid #555;padding:15px;border-radius:7px;margin:20px 0}
+.admin-management h3{margin-top:0}
+.admin-management .field{margin:10px 0}
+.admin-user{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #444;flex-wrap:wrap}
+.admin-user small{color:#aaa;overflow-wrap:anywhere}
+.admin-user button{padding:8px 10px;font-size:12px}
+.filmmaker-card{background:#202020;border:1px solid #444;border-radius:7px;padding:18px;margin:14px 0}
+.filmmaker-card p{color:#ccc;line-height:1.5;font-size:13px}
+.filmmaker-card a{color:#ff6b72;overflow-wrap:anywhere}
+.filmmaker-card .admin-actions{margin-top:12px}
+.ad-banner{display:none;margin:25px 4%;background:#171717;border:1px solid #444;border-radius:8px;overflow:hidden}
+.ad-banner-inner{display:grid;grid-template-columns:1fr 1fr;min-height:150px}
+.ad-banner img{width:100%;height:100%;max-height:230px;object-fit:cover}
+.ad-banner-content{padding:20px;display:flex;flex-direction:column;justify-content:center}
+.ad-label{font-size:10px;color:#ff6b72;font-weight:bold;letter-spacing:2px}
+.ad-banner-content h3{margin:8px 0}
+.ad-banner-content p{color:#bbb;font-size:13px;line-height:1.5}
+.ad-player-modal{z-index:70}
+.ad-player-box{max-width:750px;text-align:center}
+.ad-player-box video{width:100%;max-height:60vh;background:#000}
+.ad-player-box h2{font-size:20px}
+.ad-player-box p{color:#bbb;font-size:13px}
+.ad-skip-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.ad-management{background:#202020;border:1px solid #555;padding:15px;border-radius:7px;margin:20px 0}
+.ad-card{border-bottom:1px solid #444;padding:13px 0}
+.ad-card p{font-size:12px;color:#bbb;overflow-wrap:anywhere}
+.ad-card strong{font-size:14px}
+.ad-card .admin-actions{margin-top:8px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){
+header{padding:0 3%;min-height:58px}
+nav{gap:2px;flex-wrap:wrap;justify-content:flex-end}
+nav a{font-size:10px;padding:5px}
+.logo{font-size:21px}
+nav button{padding:8px;font-size:11px}
+.hero{min-height:390px;padding:35px 5%}
+.hero p{font-size:14px}
+.section{margin:28px 3%}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.plans{grid-template-columns:1fr}
+.detail{grid-template-columns:1fr}
+.detail img{height:230px;max-width:170px}
+.admin-grid{grid-template-columns:1fr}
+.box{padding:16px}
+.admin-item{align-items:flex-start}
+.movie-actions button{font-size:10px;padding:8px 2px}
+.ad-banner{margin:20px 3%}
+.ad-banner-inner{grid-template-columns:1fr}
+.ad-banner img{height:160px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ZED<span>FLIX</span> 🇿🇲</div>
+<nav>
+<a href="#home">Home</a><a href="#movies">Movies</a><a href="#plans">Plans</a><a href="#filmmakers">Filmmakers</a>
+<button class="secondary" onclick="openAccount()">Account</button>
+<button onclick="openAdmin()">Admin</button>
+</nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+<div class="hero-content">
+<div class="hero-label">ZEDFLIX ORIGINAL • ZAMBIA</div>
+<h1>OUR STORIES.<br>OUR SCREENS.</h1>
+<p>Discover entertainment, celebrate local stories and enjoy a new world of Zambian streaming.</p>
+<div class="hero-buttons">
+<button onclick="document.getElementById('movies').scrollIntoView({behavior:'smooth'})">▶ Explore Movies</button>
+<button class="secondary" onclick="document.getElementById('plans').scrollIntoView({behavior:'smooth'})">View Plans</button>
+</div>
+</div>
+</section>
+
+<section class="ad-banner" id="homepageAd">
+<div class="ad-banner-inner">
+<img id="homepageAdImage" alt="Advertisement">
+<div class="ad-banner-content">
+<div class="ad-label">ADVERTISEMENT</div>
+<h3 id="homepageAdTitle"></h3>
+<p id="homepageAdDescription"></p>
+<div><button id="homepageAdButton" onclick="openHomepageAd()">Learn More</button></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="trendingSection">
+<div class="section-heading"><h2>🔥 Trending Now</h2><small>Popular picks</small></div>
+<div class="grid" id="trendingGrid"></div><div class="empty" id="trendingEmpty"></div>
+</section>
+<section class="section" id="continueSection" style="display:none">
+<div class="section-heading"><h2>▶ Continue Watching</h2><small>Pick up where you stopped</small></div>
+<div class="grid" id="continueGrid"></div>
+</section>
+<section class="section" id="recentSection">
+<div class="section-heading"><h2>🆕 Recently Added</h2><small>Fresh on ZedFlix</small></div>
+<div class="grid" id="recentGrid"></div><div class="empty" id="recentEmpty"></div>
+</section>
+<section class="section" id="myListSection">
+<div class="section-heading"><h2>❤️ My List</h2><small>Your saved movies</small></div>
+<div class="grid" id="myListGrid"></div><div class="empty" id="myListEmpty"></div>
+</section>
+<section class="section" id="movies">
+<h2>🎬 Explore Movies</h2>
+<input id="search" placeholder="Search movies..." oninput="render()">
+<div class="categories">
+<button class="active" onclick="setCategory('All',this)">All</button>
+<button onclick="setCategory('Drama',this)">Drama</button>
+<button onclick="setCategory('Comedy',this)">Comedy</button>
+<button onclick="setCategory('Romance',this)">Romance</button>
+<button onclick="setCategory('Action',this)">Action</button>
+<button onclick="setCategory('Stories',this)">Stories</button>
+</div>
+<div class="grid" id="movieGrid"></div><div class="empty" id="empty"></div>
+</section>
+
+<section class="section" id="plans">
+<h2>Choose Your Subscription</h2>
+<div class="plans">
+<div class="plan"><h3>Monthly</h3><strong>K30</strong><p>1 Month</p><button onclick="message('K30 selected','Payment will be connected later.')">Choose Plan</button></div>
+<div class="plan"><h3>Quarterly</h3><strong>K75</strong><p>3 Months</p><button onclick="message('K75 selected','Payment will be connected later.')">Choose Plan</button></div>
+<div class="plan"><h3>Yearly</h3><strong>K250</strong><p>1 Year</p><button onclick="message('K250 selected','Payment will be connected later.')">Choose Plan</button></div>
+</div>
+<p style="color:#aaa;font-size:13px">Subscription payments will be connected securely in a future update.</p>
+</section>
+
+<section class="section" id="filmmakers">
+<h2>🎬 ZedFlix Filmmaker Programme</h2>
+<p style="color:#ccc;line-height:1.6">Are you a Zambian filmmaker? Submit your film for consideration by the ZedFlix team. You must have a ZedFlix account before submitting.</p>
+<div class="notice">Submitting a film does not guarantee acceptance, streaming, payment or revenue sharing. If a film is selected, a separate written agreement covering permissions, licensing and any revenue share must be completed before it is published.</div>
+<div id="filmmakerLoginNotice" class="status-notice">Checking your account...</div>
+
+<form id="filmmakerForm" style="display:none">
+<div class="field"><label>Film Title</label><input id="filmTitle" maxlength="120" required placeholder="Enter your film title"></div>
+<div class="field"><label>Creator / Filmmaker Name</label><input id="creatorName" maxlength="100" required placeholder="Your name or production name"></div>
+<div class="field"><label>Film Category</label><select id="filmCategory" required><option value="Drama">Drama</option><option value="Comedy">Comedy</option><option value="Romance">Romance</option><option value="Action">Action</option><option value="Stories">Stories</option></select></div>
+<div class="field"><label>Film Synopsis</label><textarea id="filmSynopsis" maxlength="2000" required placeholder="Tell us what your film is about..."></textarea></div>
+<div class="field"><label>Film Link for Review</label><input id="filmLink" type="url" required placeholder="https://..."></div>
+<div class="field"><label><input id="permissionConfirmed" type="checkbox" style="width:auto;margin-right:8px" required>I confirm I have permission to submit this film and share the link for review.</label></div>
+<div class="field"><label><input id="rightsConfirmation" type="checkbox" style="width:auto;margin-right:8px" required>I confirm that I own or have the necessary rights to submit this film for consideration.</label></div>
+<button type="submit" id="submitFilmButton">Submit Film for Review</button>
+</form>
+<div id="filmmakerSubmissionStatus" class="status-notice" style="display:none"></div>
+</section>
+</main>
+
+<footer>
+<div class="logo">ZED<span>FLIX</span></div>
+<p>Our Stories. Our Screens. Made with pride in Zambia 🇿🇲</p>
+<small>© 2026 ZedFlix</small>
+</footer>
+
+<div class="modal" id="accountModal"><div class="box" style="max-width:430px">
+<button class="close" onclick="closeModal('accountModal')">×</button>
+<h2>🇿🇲 ZedFlix Account</h2>
+<p class="account-status" id="accountStatus">Create an account or log in to ZedFlix.</p>
+<div id="accountForms">
+<div class="field"><label>Email address</label><input id="accountEmail" type="email" placeholder="Enter your email" autocomplete="email"></div>
+<div class="field"><label>Password</label><input id="accountPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password"></div>
+<div class="field"><label>Phone number</label><input id="accountPhone" type="tel" placeholder="+260..." autocomplete="tel"></div>
+<div class="account-buttons"><button id="registerButton" onclick="registerAccount()">Create Account</button><button class="secondary" onclick="loginAccount()">Login</button></div>
+<button class="forgot-link" onclick="forgotPassword()">Forgot Password?</button>
+</div>
+<div id="signedInArea" style="display:none">
+<div class="account-info"><p id="signedInEmail"></p><p id="signedInPhone"></p><p id="signedInUid"></p><p id="signedInRole"></p></div>
+<button onclick="logoutAccount()">Logout</button>
+</div>
+</div></div>
+
+<div class="modal" id="movieModal"><div class="box">
+<button class="close" onclick="closeModal('movieModal')">×</button>
+<div class="detail">
+<img id="detailImage" alt="Movie poster">
+<div><h2 id="detailTitle"></h2><p class="detail-meta" id="detailMeta"></p><p id="detailDescription"></p>
+<button onclick="playCurrent()">▶ Play Movie</button>
+<button class="secondary" id="detailListButton" onclick="toggleSelectedMovie()">＋ My List</button>
+</div></div></div></div>
+
+<div class="modal" id="playerModal"><div class="player-screen">
+<div class="player-header"><h2 id="playerTitle">ZedFlix Player</h2><button onclick="closePlayer()">✕ Close Player</button></div>
+<div class="player-stage" id="playerStage"><video id="mainVideo" controls playsinline></video></div>
+<div class="player-footer">ZEDFLIX 🇿🇲 • OUR STORIES. OUR SCREENS.</div>
+</div></div>
+
+<div class="modal ad-player-modal" id="videoAdModal">
+<div class="box ad-player-box">
+<h2 id="videoAdTitle">Advertisement</h2><p id="videoAdDescription"></p>
+<video id="videoAdElement" controls playsinline></video>
+<div class="ad-skip-row"><span id="videoAdCountdown">You can skip this advert in 5 seconds.</span><button id="skipVideoAdButton" disabled onclick="finishAd()">Skip Ad</button></div>
+</div></div>
+
+<div class="modal" id="adminModal"><div class="box admin-box">
+<button class="close" onclick="closeModal('adminModal')">×</button>
+<div class="admin-top"><div><div style="color:var(--red);font-weight:bold">ZEDFLIX CONTROL CENTRE</div><h2>Admin Dashboard</h2></div><button class="secondary" onclick="closeModal('adminModal')">Close Dashboard</button></div>
+<div class="status-notice" id="databaseStatus">Connecting to the online movie database...</div>
+<div class="notice">Only the owner and approved administrators can add, edit or delete movies. Changes are saved to Firebase and shared with ZedFlix visitors.</div>
+
+<div class="admin-management" id="adminManagement" style="display:none">
+<h3>👑 Administrator Management</h3>
+<p style="font-size:13px;color:#bbb;line-height:1.5">Only the ZedFlix owner can approve or remove administrators. Enter the exact Firebase Account ID of the person you want to approve.</p>
+<div class="field"><label>Administrator Account ID (UID)</label><input id="newAdminUid" placeholder="Paste the person's Firebase Account ID"></div>
+<div class="field"><label>Display name (optional)</label><input id="newAdminLabel" placeholder="Administrator name"></div>
+<button id="approveAdminButton" onclick="approveAdministrator()">Approve Administrator</button>
+<div id="adminManagementStatus" class="upload-status"></div>
+<h4>Approved Administrators</h4><div id="approvedAdminList"><p style="color:#aaa;font-size:13px">Administrator list will appear here.</p></div>
+</div>
+
+<div class="admin-management">
+<h3>🎬 Filmmaker Submissions</h3>
+<p style="color:#bbb;font-size:13px">Review films submitted by ZedFlix account holders. Only the owner and approved administrators can view this list.</p>
+<div id="filmmakerReviewStatus" class="upload-status">Open the dashboard to load submissions.</div>
+<div id="filmmakerReviewList"></div>
+</div>
+
+<div class="ad-management">
+<h3>📢 Advertisements Manager</h3>
+<p style="font-size:13px;color:#bbb;line-height:1.5">Packages: Homepage Banner — 7 days K150 or 30 days K500; Video Advert — 7 days K250 or 30 days K800. Contact the advertiser, agree the package and verify payment yourself before activating a campaign. This manager does not collect payments or provide verified impression statistics.</p>
+<form id="adForm">
+<input type="hidden" id="adEditId">
+<div class="admin-grid">
+<div class="field"><label>Advert Title</label><input id="adTitle" maxlength="100" required placeholder="Advert title"></div>
+<div class="field"><label>Advert Type</label><select id="adType"><option value="banner">Homepage Banner</option><option value="video">Video Advert</option></select></div>
+<div class="field"><label>Advertising Package</label><select id="adPackage" required>
+<option value="banner_7">Homepage Banner — 7 days (K150)</option>
+<option value="banner_30">Homepage Banner — 30 days (K500)</option>
+<option value="video_7">Video Advert — 7 days (K250)</option>
+<option value="video_30">Video Advert — 30 days (K800)</option>
+</select></div>
+<div class="field"><label>Advertiser / Business Name</label><input id="adAdvertiser" maxlength="100" required placeholder="Business name"></div>
+<div class="field"><label>Advertiser Contact</label><input id="adContact" maxlength="40" required placeholder="Phone number or email"></div>
+<div class="field"><label>Payment Method</label><select id="adPaymentMethod" required><option value="MTN MoMo">MTN MoMo</option><option value="Airtel Money">Airtel Money</option><option value="Zamtel Kwacha">Zamtel Kwacha</option></select></div>
+<div class="field"><label>Payment Reference</label><input id="adPaymentReference" maxlength="100" placeholder="Transaction reference"></div>
+<div class="field"><label>Banner Image URL</label><input id="adImageUrl" type="url" placeholder="https://..."></div>
+<div class="field"><label>Video Advert URL</label><input id="adVideoUrl" type="url" placeholder="https://...mp4"></div>
+<div class="field"><label>Destination URL (optional)</label><input id="adTargetUrl" type="url" placeholder="https://..."></div>
+<div class="field"><label>Short Description</label><input id="adDescription" maxlength="250" placeholder="Advert description"></div>
+</div>
+<p style="color:#aaa;font-size:13px">New campaigns are saved as pending. Confirm that payment has actually arrived before marking it paid and activating the advert.</p>
+<button type="submit" id="saveAdButton">Save Advertisement</button>
+<button type="button" class="secondary" onclick="resetAdForm()">Clear Form</button>
+</form>
+<div id="adAdminStatus" class="upload-status">Advertisements will appear here.</div>
+<div id="adAdminList"></div>
+</div>
+
+<div class="recovery-box">
+<h3>🛟 Movie Recovery</h3>
+<p style="color:#ccc;font-size:13px;line-height:1.5">This section checks the local backup saved on this device. It does not automatically upload anything to Firebase.</p>
+<p id="recoveryStatus">Checking local backup...</p><div id="recoveryList"></div>
+<button id="restoreButton" onclick="restoreLocalMovies()" style="margin-top:12px">Restore Missing Movies to Firebase</button>
+</div>
+
+<h3 id="formHeading">➕ Add New Movie</h3>
+<form id="movieForm">
+<input type="hidden" id="editId">
+<div class="admin-grid">
+<div class="field"><label>Movie Title</label><input id="title" required placeholder="Enter movie title"></div>
+<div class="field"><label>Category</label><select id="category"><option>Drama</option><option>Comedy</option><option>Romance</option><option>Action</option><option>Stories</option></select></div>
+<div class="field"><label>Release Year</label><input id="year" type="number" value="2026" required></div>
+<div class="field"><label>Movie Duration</label><input id="duration" placeholder="1h 30m"></div>
+<div class="field"><label>Rating (optional)</label><input id="rating" placeholder="e.g. 8.5"></div>
+<div class="field"><label>Movie Access Plan</label><select id="accessPlan"><option value="free">Free — Everyone</option><option value="monthly">Monthly — K30</option><option value="quarterly">Quarterly — K75</option><option value="yearly">Yearly — K250</option></select></div>
+<div class="field"><label>Poster Image URL</label><input id="poster" type="url" placeholder="https://example.com/poster.jpg"></div>
+</div>
+<div class="field"><label>Or choose a poster image from your phone</label><input id="posterFile" type="file" accept="image/*"><small style="color:#aaa">Use a small image file. Large uploads may exceed Firebase's document size limit.</small></div>
+<div class="field"><label>Movie Description</label><textarea id="description" placeholder="Write the movie description..."></textarea></div>
+<div class="field"><label>Authorised Movie Video URL (optional)</label><input id="videoUrl" type="url" placeholder="https://example.com/movie.mp4"></div>
+<div class="field"><label>Or upload an authorised video file from your phone</label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm"><small style="color:#aaa">MP4, MOV or WebM. Maximum 50 MB for this app's client-side check.</small>
+<div class="upload-progress" id="videoUploadProgress"><div id="videoUploadBar"></div></div><div class="upload-status" id="videoUploadStatus"></div>
+</div>
+<button type="submit" id="saveMovie">Save Movie Online</button>
+<button type="button" class="secondary" onclick="resetForm()">Clear Form</button>
+</form>
+<div class="admin-list"><h3>🎞 Manage Movies (<span id="movieCount">0</span>)</h3><div id="adminMovieList"></div></div>
+</div></div>
+
+<div class="modal" id="messageModal"><div class="box" style="max-width:380px;text-align:center">
+<h2 id="messageTitle">ZedFlix</h2><p id="messageText"></p><button onclick="closeModal('messageModal')">Okay</button>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyBIOQQvzqyke5kvekJKqCvjijOcev9hNds",
+authDomain:"zedflix-e99b0.firebaseapp.com",
+projectId:"zedflix-e99b0",
+storageBucket:"zedflix-e99b0.firebasestorage.app",
+messagingSenderId:"561997715670",
+appId:"1:561997715670:web:0789c0ef2bba204ff31177",
+measurementId:"G-SSWD56BBNL"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+const OWNER_UID="gUjTPEPTkhhmGyJ4x7FxhPYxajs1";
+const CLOUDINARY_CLOUD_NAME="auag0tse";
+const CLOUDINARY_UPLOAD_PRESET="zedflix_videos";
+const CLOUDINARY_MAX_VIDEO_BYTES=50*1024*1024;
+
+function uploadVideoToCloudinary(file){
+return new Promise((resolve,reject)=>{
+const progress=document.getElementById("videoUploadProgress");
+const bar=document.getElementById("videoUploadBar");
+const status=document.getElementById("videoUploadStatus");
+const xhr=new XMLHttpRequest();
+const formData=new FormData();
+formData.append("file",file);
+formData.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+progress.style.display="block";bar.style.width="0%";status.textContent="Preparing video upload...";
+xhr.open("POST","https://api.cloudinary.com/v1_1/"+CLOUDINARY_CLOUD_NAME+"/video/upload");
+xhr.upload.addEventListener("progress",event=>{
+if(event.lengthComputable){
+const percent=Math.round(event.loaded/event.total*100);
+bar.style.width=percent+"%";status.textContent="Uploading video: "+percent+"%";
+}
+});
+xhr.onload=()=>{
+let result={};try{result=JSON.parse(xhr.responseText)}catch(error){}
+if(xhr.status>=200&&xhr.status<300&&result.secure_url){
+bar.style.width="100%";status.textContent="Video uploaded successfully!";resolve(result.secure_url);
+}else{
+const errorText=result.error?.message||"Cloudinary upload failed. Check your upload preset and internet connection.";
+status.textContent=errorText;reject(new Error(errorText));
+}
+};
+xhr.onerror=()=>{status.textContent="Network error during video upload.";reject(new Error("Network error. Check your internet connection and try again."))};
+xhr.onabort=()=>{status.textContent="Video upload cancelled.";reject(new Error("Video upload was cancelled."))};
+xhr.send(formData);
+});
+}
+
+const starterMovies=[
+{id:"s1",title:"Zambian Dreams",category:"Drama",year:"2026",duration:"1h 30m",rating:"8.5",description:"A story of hope, struggle and success in the heart of Zambia.",poster:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=80",videoUrl:"",accessPlan:"free"},
+{id:"s2",title:"Lusaka Nights",category:"Drama",year:"2026",duration:"1h 25m",rating:"8.2",description:"Behind the city lights, different lives meet in a story of ambition and friendship.",poster:"https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=700&q=80",videoUrl:"",accessPlan:"free"},
+{id:"s3",title:"The Hustle",category:"Action",year:"2026",duration:"1h 40m",rating:"8.7",description:"A young dreamer faces difficult decisions while chasing a better future.",poster:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80",videoUrl:"",accessPlan:"free"},
+{id:"s4",title:"Zed Love",category:"Romance",year:"2026",duration:"1h 35m",rating:"8.1",description:"Two people from different worlds discover that love can bring unexpected challenges.",poster:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80",videoUrl:"",accessPlan:"free"},
+{id:"s5",title:"Ghetto Laughs",category:"Comedy",year:"2026",duration:"55m",rating:"8.2",description:"Funny everyday situations and unexpected neighbourhood adventures.",poster:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=80",videoUrl:"",accessPlan:"free"},
+{id:"s6",title:"Zed Warriors",category:"Action",year:"2026",duration:"1h 45m",rating:"8.8",description:"A team faces challenges that test their courage and determination.",poster:"https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=700&q=80",videoUrl:"",accessPlan:"free"}
+];
+
+const MOVIE_KEY="zedflixAdminMovies";
+const BACKUP_KEY="zedflixMoviesBackupBeforeSyncFix";
+const LIST_KEY="zedflixMyList";
+const PROGRESS_KEY="zedflixContinueWatching";
+
+function preserveLocalBackup(){
+try{
+const current=localStorage.getItem(MOVIE_KEY);
+const existingBackup=localStorage.getItem(BACKUP_KEY);
+if(current&&!existingBackup){
+const parsed=JSON.parse(current);
+if(Array.isArray(parsed)&&parsed.length)localStorage.setItem(BACKUP_KEY,JSON.stringify(parsed));
+}
+}catch(error){console.error("Backup preservation error:",error)}
+}
+preserveLocalBackup();
+
+function readJSON(key,fallback){
+try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value}
+catch(e){return fallback}
+}
+function usableMedia(value){
+if(typeof value!=="string")return "";
+const v=value.trim();
+return /^(https?:\/\/|data:image\/)/i.test(v)?v:"";
+}
+function normalizeMovie(data,id){
+data=data||{};
+const plan=["free","monthly","quarterly","yearly"].includes(data.accessPlan)?data.accessPlan:"free";
+return {...data,id:String(id||data.id||""),title:String(data.title||data.name||"Untitled movie"),category:String(data.category||data.genre||"Stories"),year:String(data.year||"2026"),duration:String(data.duration||""),rating:String(data.rating||""),description:String(data.description||""),poster:usableMedia(data.poster)||usableMedia(data.posterUrl)||usableMedia(data.image)||"",videoUrl:usableMedia(data.videoUrl)||usableMedia(data.video)||"",accessPlan:plan,dateAdded:Number(data.dateAdded)||0};
+}
+function accessPlanLabel(plan){
+return ({free:"Free",monthly:"Monthly — K30",quarterly:"Quarterly — K75",yearly:"Yearly — K250"})[plan]||"Free";
+}
+function loadBackupMovies(){
+const saved=readJSON(BACKUP_KEY,[]);
+if(!Array.isArray(saved))return [];
+return saved.map((m,i)=>normalizeMovie(m,m.id||"recovery-"+i));
+}
+
+let recoveryMovies=loadBackupMovies();
+let movies=[];
+let selectedMovie=null;
+let activeCategory="All";
+let uploadedPoster="";
+let lastProgressSave=0;
+let currentRole="visitor";
+let movieUnsubscribe=null;
+let databaseConnected=false;
+let remoteMovieIds=new Set();
+
+let ads=[];
+let adUnsubscribe=null;
+let currentHomepageAd=null;
+let pendingMovieForAd=null;
+let adCountdownTimer=null;
+let adFinished=false;
+
+const AD_PACKAGES={
+banner_7:{type:"banner",days:7,price:150,label:"Homepage Banner — 7 days"},
+banner_30:{type:"banner",days:30,price:500,label:"Homepage Banner — 30 days"},
+video_7:{type:"video",days:7,price:250,label:"Video Advert — 7 days"},
+video_30:{type:"video",days:30,price:800,label:"Video Advert — 30 days"}
+};
+
+function validAdUrl(value){
+try{
+const u=new URL(String(value||""));
+return u.protocol==="https:"||u.protocol==="http:";
+}catch(e){return false}
+}
+function isOwner(){
+return !!auth.currentUser&&auth.currentUser.uid===OWNER_UID&&currentRole==="owner";
+}
+function adDate(value){
+if(!value)return null;
+if(value.toDate)return value.toDate();
+const date=new Date(value);
+return Number.isNaN(date.getTime())?null:date;
+}
+function isAdCampaignLive(ad){
+if(!ad||ad.active!==true||ad.paymentStatus!=="paid")return false;
+const now=new Date();
+const start=adDate(ad.startAt);
+const end=adDate(ad.endAt);
+return !!start&&!!end&&now>=start&&now<end;
+}
+
+function loadAds(){
+if(adUnsubscribe){adUnsubscribe();adUnsubscribe=null}
+const owner=isOwner();
+const query=owner
+?db.collection("ads")
+:db.collection("ads").where("active","==",true).where("paymentStatus","==","paid");
+
+adUnsubscribe=query.onSnapshot(snapshot=>{
+ads=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+renderHomepageAd();
+if(owner)renderAdsAdmin();
+},error=>{
+console.error("Ads load error:",error);
+const status=document.getElementById("adAdminStatus");
+if(status&&owner)status.textContent="Could not load adverts: "+firebaseErrorMessage(error);
+});
+}
+
+function renderHomepageAd(){
+const banner=document.getElementById("homepageAd");
+if(!banner)return;
+const ad=ads.find(a=>isAdCampaignLive(a)&&a.type==="banner"&&validAdUrl(a.imageUrl));
+currentHomepageAd=ad||null;
+if(!ad){banner.style.display="none";return}
+document.getElementById("homepageAdImage").src=ad.imageUrl;
+document.getElementById("homepageAdTitle").textContent=ad.title||"Advertisement";
+document.getElementById("homepageAdDescription").textContent=ad.description||"";
+document.getElementById("homepageAdButton").style.display=validAdUrl(ad.targetUrl)?"inline-block":"none";
+banner.style.display="block";
+}
+function openHomepageAd(){
+if(currentHomepageAd&&validAdUrl(currentHomepageAd.targetUrl)){
+window.open(currentHomepageAd.targetUrl,"_blank","noopener,noreferrer");
+}
+}
+
+
+function renderAdsAdmin(){
+if(!isOwner())return;
+const list=document.getElementById("adAdminList");
+const status=document.getElementById("adAdminStatus");
+if(!list||!status)return;
+status.textContent=ads.length+" advertisement(s) found.";
+if(!ads.length){
+list.innerHTML="<p style='color:#aaa;font-size:13px'>No advertisements have been created yet.</p>";
+return;
+}
+list.innerHTML=ads.map(ad=>{
+const active=ad.active===true;
+const paid=ad.paymentStatus==="paid";
+const live=isAdCampaignLive(ad);
+const pack=AD_PACKAGES[ad.package]||{};
+const start=adDate(ad.startAt);
+const end=adDate(ad.endAt);
+return `<div class="ad-card">
+<strong>${safe(ad.title||"Untitled advert")}</strong>
+<p>Business: ${safe(ad.advertiser||"Not supplied")}</p>
+<p>Contact: ${safe(ad.contact||"Not supplied")}</p>
+<p>Package: ${safe(ad.packageLabel||pack.label||"Older campaign")}</p>
+<p>Price: K${Number(ad.price)||0}</p>
+<p>Payment: ${safe(ad.paymentMethod||"Not supplied")} • Reference: ${safe(ad.paymentReference||"Not supplied")}</p>
+<p>Payment status: ${paid?"Paid":"Pending"}</p>
+<p>Campaign: ${start?start.toLocaleDateString():"Not started"} — ${end?end.toLocaleDateString():"No end date"}</p>
+<p>Advert status: ${live?"Running":active?"Active / awaiting dates or expired":"Paused"}</p>
+<p>Type: ${safe(ad.type||"Unknown")}</p><p>${safe(ad.description||"")}</p>
+<div class="admin-actions">
+<button class="secondary" onclick="editAd('${safe(ad.id)}')">Edit</button>
+<button class="secondary" onclick="previewAd('${safe(ad.id)}')">Preview</button>
+${!paid?`<button onclick="markAdPaidAndActivate('${safe(ad.id)}')">Verify Payment & Activate</button>`:""}
+${active?`<button onclick="toggleAd('${safe(ad.id)}',false)">Pause</button>`:paid?`<button onclick="toggleAd('${safe(ad.id)}',true)">Activate</button>`:""}
+<button style="background:#a52b2b" onclick="deleteAd('${safe(ad.id)}')">Delete</button>
+</div></div>`;
+}).join("");
+}
+
+
+
+function resetAdForm(){
+const form=document.getElementById("adForm");
+if(form)form.reset();
+document.getElementById("adEditId").value="";
+document.getElementById("adType").value="banner";
+document.getElementById("adPackage").value="banner_7";
+document.getElementById("saveAdButton").textContent="Save Advertisement";
+}
+
+function previewAd(id){
+if(!isOwner()){
+message("Access denied","Only the ZedFlix owner can preview adverts.");
+return;
+}
+
+const ad=ads.find(item=>item.id===id);
+if(!ad){
+message("Advert not found","This advertisement could not be found.");
+return;
+}
+
+const preview=window.open("","_blank");
+
+if(!preview){
+message("Preview blocked","Allow pop-ups in your browser to open the advert preview.");
+return;
+}
+
+preview.document.open();
+preview.document.write(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZedFlix Advert Preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif;padding:20px}
+.wrap{max-width:850px;margin:30px auto;background:#181818;border:1px solid #444;border-radius:10px;overflow:hidden}
+.brand{padding:18px 22px;border-bottom:1px solid #333;font-size:22px;font-weight:bold;color:#e50914}
+.brand span{color:white}
+.tag{display:inline-block;color:#ff6b72;font-size:11px;letter-spacing:2px;font-weight:bold;margin:20px 22px 0}
+.status{margin:12px 22px;background:#332323;color:#ffb8b8;padding:10px;border-radius:5px;font-size:12px}
+.content{padding:0 22px 24px}
+h1{font-size:28px;margin:12px 0}
+p{color:#ccc;line-height:1.6}
+img,video{display:block;width:100%;max-height:480px;object-fit:contain;background:#000;border-radius:6px;margin-top:16px}
+button{border:0;background:#e50914;color:white;border-radius:5px;padding:12px 18px;font-weight:bold;margin-top:16px;cursor:pointer}
+.foot{color:#888;text-align:center;padding:15px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand">ZED<span>FLIX</span> 🇿🇲</div>
+<div class="tag">ADVERTISEMENT PREVIEW</div>
+<div class="status">OWNER-ONLY PREVIEW • NOT PUBLISHED • PAYMENT STATUS UNCHANGED</div>
+<div class="content">
+<h1 id="title"></h1>
+<div id="media"></div>
+<p id="description"></p>
+<button id="learn" hidden>Learn More</button>
+</div>
+<div class="foot">ZEDFLIX • OUR STORIES. OUR SCREENS.</div>
+</div>
+</body>
+</html>`);
+preview.document.close();
+
+const doc=preview.document;
+doc.getElementById("title").textContent=ad.title||"Advertisement";
+doc.getElementById("description").textContent=ad.description||"";
+
+const media=doc.getElementById("media");
+
+if(ad.type==="banner"){
+if(validAdUrl(ad.imageUrl)){
+const img=doc.createElement("img");
+img.src=ad.imageUrl;
+img.alt="Advertisement banner";
+media.appendChild(img);
+}else{
+media.textContent="No valid banner image URL has been supplied.";
+}
+}else if(ad.type==="video"){
+if(validAdUrl(ad.videoUrl)){
+const video=doc.createElement("video");
+video.src=ad.videoUrl;
+video.controls=true;
+video.playsInline=true;
+media.appendChild(video);
+}else{
+media.textContent="No valid video URL has been supplied.";
+}
+}
+
+const learn=doc.getElementById("learn");
+
+if(validAdUrl(ad.targetUrl)){
+learn.hidden=false;
+learn.addEventListener("click",function(){
+window.open(ad.targetUrl,"_blank","noopener,noreferrer");
+});
+}
+}
+function editAd(id){
+if(!isOwner()){message("Access denied","Only the ZedFlix owner can manage adverts.");return}
+const ad=ads.find(a=>a.id===id);
+if(!ad)return;
+document.getElementById("adEditId").value=ad.id;
+document.getElementById("adTitle").value=ad.title||"";
+document.getElementById("adType").value=ad.type||"banner";
+document.getElementById("adPackage").value=ad.package||"banner_7";
+document.getElementById("adAdvertiser").value=ad.advertiser||"";
+document.getElementById("adContact").value=ad.contact||"";
+document.getElementById("adPaymentMethod").value=ad.paymentMethod||"MTN MoMo";
+document.getElementById("adPaymentReference").value=ad.paymentReference||"";
+document.getElementById("adImageUrl").value=ad.imageUrl||"";
+document.getElementById("adVideoUrl").value=ad.videoUrl||"";
+document.getElementById("adTargetUrl").value=ad.targetUrl||"";
+document.getElementById("adDescription").value=ad.description||"";
+document.getElementById("saveAdButton").textContent="Update Advertisement";
+document.getElementById("adForm").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("adType").addEventListener("change",function(){
+const packageField=document.getElementById("adPackage");
+const current=AD_PACKAGES[packageField.value];
+if(!current||current.type!==this.value){
+packageField.value=this.value==="video"?"video_7":"banner_7";
+}
+});
+
+document.getElementById("adForm").addEventListener("submit",async function(event){
+event.preventDefault();
+if(!isOwner()){message("Access denied","Only the ZedFlix owner can manage adverts.");return}
+
+const id=document.getElementById("adEditId").value;
+const type=document.getElementById("adType").value;
+const packageKey=document.getElementById("adPackage").value;
+const pack=AD_PACKAGES[packageKey];
+const title=document.getElementById("adTitle").value.trim();
+const advertiser=document.getElementById("adAdvertiser").value.trim();
+const contact=document.getElementById("adContact").value.trim();
+const paymentMethod=document.getElementById("adPaymentMethod").value;
+const paymentReference=document.getElementById("adPaymentReference").value.trim();
+const imageUrl=document.getElementById("adImageUrl").value.trim();
+const videoUrl=document.getElementById("adVideoUrl").value.trim();
+const targetUrl=document.getElementById("adTargetUrl").value.trim();
+const description=document.getElementById("adDescription").value.trim();
+
+if(!pack||pack.type!==type){message("Package mismatch","Choose a package that matches the advert type.");return}
+if(!title||!advertiser||!contact){message("Missing information","Enter the advert title, business name and contact.");return}
+if(type==="banner"&&!validAdUrl(imageUrl)){message("Image URL required","Enter a valid HTTP or HTTPS banner image URL.");return}
+if(type==="video"&&!validAdUrl(videoUrl)){message("Video URL required","Enter a valid HTTP or HTTPS video advert URL.");return}
+if(targetUrl&&!validAdUrl(targetUrl)){message("Invalid destination","Use a valid HTTP or HTTPS destination URL.");return}
+
+const button=document.getElementById("saveAdButton");
+try{
+button.disabled=true;
+const existing=id?ads.find(a=>a.id===id):null;
+const changed=!!existing&&(
+existing.package!==packageKey||
+existing.type!==type||
+existing.advertiser!==advertiser||
+existing.contact!==contact||
+existing.paymentMethod!==paymentMethod||
+existing.paymentReference!==paymentReference||
+(existing.imageUrl||"")!==(type==="banner"?imageUrl:"")||
+(existing.videoUrl||"")!==(type==="video"?videoUrl:"")||
+(existing.targetUrl||"")!==targetUrl
+);
+const data={
+title,type,package:packageKey,packageLabel:pack.label,price:pack.price,
+advertiser,contact,paymentMethod,paymentReference,
+imageUrl:type==="banner"?imageUrl:"",
+videoUrl:type==="video"?videoUrl:"",
+targetUrl,description,
+paymentStatus:changed?"pending":(existing?.paymentStatus||"pending"),
+active:changed?false:(existing?.active===true),
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+};
+if(changed){
+data.startAt=firebase.firestore.FieldValue.delete();
+data.endAt=firebase.firestore.FieldValue.delete();
+}
+if(id){
+await db.collection("ads").doc(id).update(data);
+}else{
+data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+data.active=false;data.paymentStatus="pending";
+await db.collection("ads").add(data);
+}
+resetAdForm();
+document.getElementById("adAdminStatus").textContent=changed
+?"Campaign details changed. Payment is pending again; verify the new agreement before activation."
+:"Advertisement saved. Payment must be verified before activation.";
+}catch(error){
+console.error(error);message("Advert save failed",firebaseErrorMessage(error));
+}finally{button.disabled=false}
+});
+
+async function markAdPaidAndActivate(id){
+if(!isOwner()){message("Access denied","Only the ZedFlix owner can verify payments.");return}
+const ad=ads.find(a=>a.id===id);
+if(!ad)return;
+if(!ad.paymentReference||!ad.paymentMethod){
+message("Payment details missing","Edit this advert and enter its payment reference and method first.");return;
+}
+const pack=AD_PACKAGES[ad.package];
+if(!pack){message("Package missing","Edit this advert and select a valid package.");return}
+if(!confirm("Have you personally confirmed that "+ad.advertiser+" paid K"+pack.price+"?"))return;
+try{
+const start=new Date();
+const end=new Date(start.getTime()+pack.days*24*60*60*1000);
+await db.collection("ads").doc(id).update({
+paymentStatus:"paid",active:true,
+startAt:firebase.firestore.Timestamp.fromDate(start),
+endAt:firebase.firestore.Timestamp.fromDate(end),
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+message("Campaign activated","Payment marked as verified. The campaign is now active.");
+}catch(error){console.error(error);message("Activation failed",firebaseErrorMessage(error))}
+}
+
+async function toggleAd(id,active){
+if(!isOwner()){message("Access denied","Only the ZedFlix owner can change advert status.");return}
+const ad=ads.find(a=>a.id===id);
+if(!ad)return;
+if(active){
+if(ad.paymentStatus!=="paid"){message("Payment pending","Verify payment before activating this advert.");return}
+const end=adDate(ad.endAt);
+if(!end||end<=new Date()){message("Campaign expired","This campaign has expired. Create a new campaign to run it again.");return}
+}
+try{
+await db.collection("ads").doc(id).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+}catch(error){message("Update failed",firebaseErrorMessage(error))}
+}
+async function deleteAd(id){
+if(!isOwner()){message("Access denied","Only the ZedFlix owner can delete adverts.");return}
+if(!confirm("Delete this advertisement permanently?"))return;
+try{await db.collection("ads").doc(id).delete()}
+catch(error){message("Delete failed",firebaseErrorMessage(error))}
+}
+
+/* ACCOUNT */
+function openAccount(){document.getElementById("accountModal").classList.add("show")}
+function accountMessage(text){document.getElementById("accountStatus").textContent=text}
+function setAccountView(user,phone=""){
+document.getElementById("accountForms").style.display=user?"none":"block";
+document.getElementById("signedInArea").style.display=user?"block":"none";
+if(user){
+document.getElementById("signedInEmail").textContent="Email: "+(user.email||"Not available");
+document.getElementById("signedInPhone").textContent="Phone: "+(phone||"Not available");
+document.getElementById("signedInUid").textContent="Account ID: "+user.uid;
+document.getElementById("signedInRole").textContent="Role: "+currentRole;
+}
+updateFilmmakerForm(user);
+}
+function updateFilmmakerForm(user){
+const notice=document.getElementById("filmmakerLoginNotice");
+const form=document.getElementById("filmmakerForm");
+if(!notice||!form)return;
+if(user){
+notice.textContent="You are logged in. Complete the form below to submit your film.";
+form.style.display="block";
+}else{
+notice.textContent="Please create a ZedFlix account or log in before submitting a film.";
+form.style.display="none";
+}
+}
+async function registerAccount(){
+const email=document.getElementById("accountEmail").value.trim();
+const password=document.getElementById("accountPassword").value;
+const phone=document.getElementById("accountPhone").value.trim();
+const button=document.getElementById("registerButton");
+if(!email||!password||!phone){accountMessage("Please enter your email, password and phone number.");return}
+if(password.length<6){accountMessage("Your password must contain at least 6 characters.");return}
+try{
+button.disabled=true;accountMessage("Creating your account...");
+const credential=await auth.createUserWithEmailAndPassword(email,password);
+await db.collection("users").doc(credential.user.uid).set({
+email,phone,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+accountMessage("Your ZedFlix account was created successfully!");
+setAccountView(credential.user,phone);
+}catch(error){console.error(error);accountMessage(firebaseErrorMessage(error))}
+finally{button.disabled=false}
+}
+async function loginAccount(){
+const email=document.getElementById("accountEmail").value.trim();
+const password=document.getElementById("accountPassword").value;
+if(!email||!password){accountMessage("Enter your email and password.");return}
+try{
+accountMessage("Logging in...");
+const credential=await auth.signInWithEmailAndPassword(email,password);
+const doc=await db.collection("users").doc(credential.user.uid).get();
+setAccountView(credential.user,doc.exists?doc.data().phone:"");
+accountMessage("Welcome back to ZedFlix!");
+}catch(error){console.error(error);accountMessage(firebaseErrorMessage(error))}
+}
+async function forgotPassword(){
+const email=document.getElementById("accountEmail").value.trim();
+if(!email){accountMessage("Enter your registered email address first.");document.getElementById("accountEmail").focus();return}
+try{
+accountMessage("Sending password reset email...");
+await auth.sendPasswordResetEmail(email);
+accountMessage("If an account exists with that email, a reset link has been sent. Check your inbox and spam folder.");
+}catch(error){accountMessage(firebaseErrorMessage(error))}
+}
+async function logoutAccount(){
+try{await auth.signOut();setAccountView(null);accountMessage("You have logged out.")}
+catch(error){accountMessage(firebaseErrorMessage(error))}
+}
+function firebaseErrorMessage(error){
+const code=error&&error.code?error.code:"";
+const messages={
+"auth/email-already-in-use":"This email already has an account. Please log in instead.",
+"auth/invalid-email":"Please enter a valid email address.",
+"auth/weak-password":"Your password is too weak. Use at least 6 characters.",
+"auth/user-not-found":"No account was found with this email.",
+"auth/wrong-password":"Incorrect password. Please try again.",
+"auth/invalid-credential":"Email or password is incorrect.",
+"auth/network-request-failed":"Network error. Check your internet connection.",
+"auth/too-many-requests":"Too many attempts. Please try again later.",
+"auth/unauthorized-domain":"This website address is not authorised in Firebase. Add its domain under Authentication settings.",
+"permission-denied":"Firebase denied this action. Check your Firestore rules and account permissions."
+};
+return messages[code]||("Something went wrong: "+(error.message||"Please try again."));
+}
+async function checkUserRole(user){
+if(!user){currentRole="visitor";return}
+if(user.uid===OWNER_UID){currentRole="owner";return}
+try{
+const doc=await db.collection("admins").doc(user.uid).get();
+currentRole=doc.exists?"admin":"user";
+}catch(error){console.error(error);currentRole="user"}
+}
+
+/* MOVIE SYNC */
+function setDatabaseStatus(text){
+const el=document.getElementById("databaseStatus");
+if(el)el.textContent=text;
+}
+function startMovieSync(){
+if(movieUnsubscribe)return;
+setDatabaseStatus("Connecting to Firebase movie database...");
+movieUnsubscribe=db.collection("movies").onSnapshot(snapshot=>{
+databaseConnected=true;
+remoteMovieIds=new Set(snapshot.docs.map(doc=>doc.id));
+movies=snapshot.docs.map(doc=>normalizeMovie(doc.data(),doc.id));
+saveMovies();render();
+setDatabaseStatus(snapshot.empty
+?"✓ Firebase connected. No online movies yet. Check Movie Recovery below if you have a local backup."
+:"✓ Online movie database connected. "+movies.length+" movie document(s) loaded.");
+renderRecovery();
+},error=>{
+console.error("Movie database error:",error);
+databaseConnected=false;
+setDatabaseStatus("Could not load online movies: "+firebaseErrorMessage(error));
+});
+}
+
+auth.onAuthStateChanged(async user=>{
+await checkUserRole(user);
+if(user){
+try{
+const doc=await db.collection("users").doc(user.uid).get();
+setAccountView(user,doc.exists?doc.data().phone:"");
+}catch(error){
+setAccountView(user);
+accountMessage("You are logged in, but your profile could not be loaded.");
+}
+}else{setAccountView(null)}
+loadAds();
+});
+</script>
+
+<script>
+/* MOVIE DATA AND DISPLAY */
+function loadMovies(){
+const saved=readJSON(MOVIE_KEY,null);
+if(!Array.isArray(saved))return starterMovies;
+return saved.map((m,i)=>normalizeMovie(m,m.id||"movie-"+i));
+}
+function saveMovies(){
+try{localStorage.setItem(MOVIE_KEY,JSON.stringify(movies));return true}
+catch(e){console.error("Local cache save failed",e);return false}
+}
+function getMyList(){
+const list=readJSON(LIST_KEY,[]);
+return Array.isArray(list)?list:[];
+}
+function saveMyList(list){localStorage.setItem(LIST_KEY,JSON.stringify(list))}
+function getProgress(){
+const data=readJSON(PROGRESS_KEY,{});
+return data&&typeof data==="object"?data:{};
+}
+function saveProgress(data){localStorage.setItem(PROGRESS_KEY,JSON.stringify(data))}
+function safe(value){
+return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function movieById(id){return movies.find(m=>String(m.id)===String(id))}
+function movieCard(m){
+const saved=getMyList().includes(m.id);
+const poster=m.poster||"https://placehold.co/400x560/181818/ffffff?text=ZedFlix";
+const access=m.accessPlan&&m.accessPlan!=="free"?" • "+accessPlanLabel(m.accessPlan):"";
+return `<div class="movie">
+<div class="poster" onclick="openMovie('${safe(m.id)}')">
+<img src="${safe(poster)}" alt="${safe(m.title)}" onerror="this.src='https://placehold.co/400x560/181818/ffffff?text=ZedFlix'">
+</div>
+<h3 onclick="openMovie('${safe(m.id)}')">${safe(m.title)}</h3>
+<p>${safe(m.category)} • ${safe(m.year)}${m.rating?" • ★ "+safe(m.rating):""}${safe(access)}</p>
+<div class="movie-actions">
+<button onclick="openMovie('${safe(m.id)}')">Details</button>
+<button class="${saved?'saved':'secondary'}" onclick="toggleList('${safe(m.id)}')">${saved?'♥ Saved':'＋ My List'}</button>
+</div></div>`;
+}
+function drawMovies(gridId,emptyId,list,messageText){
+document.getElementById(gridId).innerHTML=list.map(movieCard).join("");
+document.getElementById(emptyId).textContent=list.length?"":messageText;
+}
+function render(){
+const search=(document.getElementById("search").value||"").toLowerCase();
+const filtered=movies.filter(m=>
+(activeCategory==="All"||m.category===activeCategory)&&
+(String(m.title||"").toLowerCase().includes(search)||String(m.category||"").toLowerCase().includes(search))
+);
+document.getElementById("movieGrid").innerHTML=filtered.map(movieCard).join("");
+document.getElementById("empty").textContent=filtered.length?"":"No movies found.";
+
+const trending=[...movies].filter(m=>Number(m.rating)>=8.5).sort((a,b)=>Number(b.rating)-Number(a.rating)).slice(0,6);
+drawMovies("trendingGrid","trendingEmpty",trending,"No trending movies yet. Add ratings to your movies.");
+
+const recent=[...movies].sort((a,b)=>(Number(b.dateAdded)||0)-(Number(a.dateAdded)||0)).slice(0,6);
+drawMovies("recentGrid","recentEmpty",recent,"No movies added yet.");
+
+const saved=getMyList();
+drawMovies("myListGrid","myListEmpty",movies.filter(m=>saved.includes(m.id)),"Your saved movies will appear here.");
+
+const progress=getProgress();
+const continuing=Object.keys(progress).map(id=>({movie:movieById(id),data:progress[id]}))
+.filter(item=>item.movie&&item.data&&Number(item.data.time)>0)
+.sort((a,b)=>(b.data.updated||0)-(a.data.updated||0));
+
+document.getElementById("continueSection").style.display=continuing.length?"block":"none";
+document.getElementById("continueGrid").innerHTML=continuing.map(item=>{
+const m=item.movie;
+const percent=item.data.duration?Math.min(100,Math.round(item.data.time/item.data.duration*100)):0;
+return `<div class="movie">
+<div class="poster" onclick="openMovie('${safe(m.id)}')"><img src="${safe(m.poster)}" alt="${safe(m.title)}"></div>
+<h3>${safe(m.title)}</h3><p>${percent}% watched</p>
+<div style="height:4px;background:#444;margin-top:8px;border-radius:5px"><div style="height:4px;width:${percent}%;background:var(--red);border-radius:5px"></div></div>
+<div class="movie-actions">
+<button onclick="playMovie('${safe(m.id)}')">▶ Resume</button>
+<button class="secondary" onclick="removeProgress('${safe(m.id)}')">Remove</button>
+</div></div>`;
+}).join("");
+
+renderAdminList();
+renderRecovery();
+}
+function toggleList(id){
+let list=getMyList();
+if(list.includes(id))list=list.filter(item=>item!==id);
+else list.push(id);
+saveMyList(list);render();
+if(selectedMovie&&String(selectedMovie.id)===String(id))updateDetailListButton();
+}
+function toggleSelectedMovie(){if(selectedMovie)toggleList(selectedMovie.id)}
+function updateDetailListButton(){
+if(!selectedMovie)return;
+const button=document.getElementById("detailListButton");
+const saved=getMyList().includes(selectedMovie.id);
+button.textContent=saved?"♥ Remove from My List":"＋ My List";
+button.className=saved?"secondary":"";
+}
+function setCategory(category,button){
+activeCategory=category;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+render();
+}
+function openMovie(id){
+selectedMovie=movieById(id);
+if(!selectedMovie)return;
+document.getElementById("detailImage").src=selectedMovie.poster||"https://placehold.co/400x560/181818/ffffff?text=ZedFlix";
+document.getElementById("detailTitle").textContent=selectedMovie.title;
+document.getElementById("detailMeta").textContent=
+selectedMovie.category+" • "+selectedMovie.year+" • "+selectedMovie.duration+
+(selectedMovie.rating?" • ★ "+selectedMovie.rating:"")+" • "+accessPlanLabel(selectedMovie.accessPlan);
+document.getElementById("detailDescription").textContent=selectedMovie.description||"";
+updateDetailListButton();
+document.getElementById("movieModal").classList.add("show");
+}
+function playCurrent(){if(selectedMovie)playMovie(selectedMovie.id)}
+
+/* VIDEO AD PLAYBACK */
+function playMovie(id){
+const movie=movieById(id);
+if(!movie)return;
+if((movie.accessPlan||"free")!=="free"){
+message("Subscription required","This movie is assigned to the "+accessPlanLabel(movie.accessPlan)+" plan. Subscription payments and secure access verification are not active yet, so paid playback is not available yet.");
+return;
+}
+if(!movie.videoUrl){
+message("Video unavailable","No video has been added for this movie yet. Add an authorised video URL in Admin.");
+return;
+}
+selectedMovie=movie;
+const videoAd=ads.find(a=>isAdCampaignLive(a)&&a.type==="video"&&validAdUrl(a.videoUrl));
+if(videoAd){
+pendingMovieForAd=movie;
+showVideoAd(videoAd);
+return;
+}
+startMoviePlayback(movie);
+}
+function showVideoAd(ad){
+adFinished=false;
+if(adCountdownTimer){clearInterval(adCountdownTimer);adCountdownTimer=null}
+closeModal("movieModal");
+document.getElementById("videoAdTitle").textContent=ad.title||"Advertisement";
+document.getElementById("videoAdDescription").textContent=ad.description||"";
+const video=document.getElementById("videoAdElement");
+video.pause();video.removeAttribute("src");video.load();
+video.src=ad.videoUrl;
+const skip=document.getElementById("skipVideoAdButton");
+skip.disabled=true;
+document.getElementById("videoAdCountdown").textContent="You can skip this advert in 5 seconds.";
+document.getElementById("videoAdModal").classList.add("show");
+let remaining=5;
+adCountdownTimer=setInterval(()=>{
+remaining--;
+if(remaining<=0){
+clearInterval(adCountdownTimer);adCountdownTimer=null;
+skip.disabled=false;
+document.getElementById("videoAdCountdown").textContent="You can now skip this advert.";
+}else{
+document.getElementById("videoAdCountdown").textContent="You can skip this advert in "+remaining+" seconds.";
+}
+},1000);
+video.onended=finishAd;
+video.onerror=()=>{
+document.getElementById("videoAdCountdown").textContent="Advert could not load. You can continue.";
+skip.disabled=false;
+};
+video.play().catch(()=>{
+document.getElementById("videoAdCountdown").textContent="Press play to watch the advert. You can skip after 5 seconds.";
+});
+}
+function finishAd(){
+if(adFinished)return;
+adFinished=true;
+if(adCountdownTimer){clearInterval(adCountdownTimer);adCountdownTimer=null}
+const video=document.getElementById("videoAdElement");
+video.pause();video.removeAttribute("src");video.load();
+document.getElementById("videoAdModal").classList.remove("show");
+const movie=pendingMovieForAd;
+pendingMovieForAd=null;
+if(movie)startMoviePlayback(movie);
+}
+function startMoviePlayback(movie){
+selectedMovie=movie;
+closeModal("movieModal");
+const oldVideo=document.getElementById("mainVideo");
+if(oldVideo){oldVideo.pause();oldVideo.removeAttribute("src");oldVideo.load()}
+document.getElementById("playerTitle").textContent=movie.title;
+document.getElementById("playerStage").innerHTML='<video id="mainVideo" controls playsinline></video>';
+const video=document.getElementById("mainVideo");
+video.src=movie.videoUrl;
+document.getElementById("playerModal").classList.add("show");
+video.onloadedmetadata=function(){
+const saved=getProgress()[movie.id];
+if(saved&&saved.time>0&&saved.time<video.duration-10)video.currentTime=saved.time;
+video.play().catch(()=>{});
+};
+video.onerror=function(){
+document.getElementById("playerStage").innerHTML="<div class='player-error'>This video could not be loaded. Please check the video URL and try again.</div>";
+};
+attachVideoProgress(video);
+}
+function closePlayer(){
+const video=document.getElementById("mainVideo");
+if(video){video.pause();video.removeAttribute("src");video.load()}
+document.getElementById("playerModal").classList.remove("show");
+document.getElementById("playerStage").innerHTML='<video id="mainVideo" controls playsinline></video>';
+attachVideoProgress(document.getElementById("mainVideo"));
+render();
+}
+function attachVideoProgress(video){
+if(!video)return;
+video.addEventListener("timeupdate",function(){
+if(!selectedMovie||!video.duration||!isFinite(video.duration))return;
+if(Date.now()-lastProgressSave<2500)return;
+lastProgressSave=Date.now();
+const progress=getProgress();
+progress[selectedMovie.id]={time:video.currentTime,duration:video.duration,updated:Date.now()};
+saveProgress(progress);
+});
+video.addEventListener("ended",function(){
+if(!selectedMovie)return;
+const progress=getProgress();
+delete progress[selectedMovie.id];
+saveProgress(progress);
+render();
+});
+}
+function removeProgress(id){
+const progress=getProgress();
+delete progress[id];
+saveProgress(progress);
+render();
+}
+
+/* ADMIN DASHBOARD */
+async function openAdmin(){
+const user=auth.currentUser;
+if(!user){
+message("Login required","Please log in to your ZedFlix account first.");
+openAccount();return;
+}
+await checkUserRole(user);
+if(currentRole!=="owner"&&currentRole!=="admin"){
+message("Access denied","Only the owner and approved administrators can open the Admin Dashboard.");
+return;
+}
+render();
+document.getElementById("adminModal").classList.add("show");
+document.getElementById("adminManagement").style.display=currentRole==="owner"?"block":"none";
+if(currentRole==="owner")loadAdministrators();
+loadFilmmakerSubmissions();
+loadAds();
+}
+function renderAdminList(){
+const list=document.getElementById("adminMovieList");
+if(!list)return;
+document.getElementById("movieCount").textContent=movies.length;
+list.innerHTML=movies.map(m=>`
+<div class="admin-item">
+<img src="${safe(m.poster||'https://placehold.co/100x140/181818/ffffff?text=ZedFlix')}" alt="">
+<div class="info"><strong>${safe(m.title)}</strong><p>${safe(m.category)} • ${safe(m.year)} • ${safe(accessPlanLabel(m.accessPlan))}</p></div>
+<div class="admin-actions">
+<button class="secondary" onclick="editMovie('${safe(m.id)}')">Edit</button>
+<button style="background:#a52b2b" onclick="deleteMovie('${safe(m.id)}')">Delete</button>
+</div></div>`).join("");
+}
+
+/* FILMMAKER SUBMISSIONS */
+async function submitFilmmakerForm(event){
+event.preventDefault();
+const user=auth.currentUser;
+if(!user){
+message("Login required","Please create an account or log in before submitting a film.");
+openAccount();return;
+}
+const filmTitle=document.getElementById("filmTitle").value.trim();
+const creatorName=document.getElementById("creatorName").value.trim();
+const category=document.getElementById("filmCategory").value;
+const synopsis=document.getElementById("filmSynopsis").value.trim();
+const filmLink=document.getElementById("filmLink").value.trim();
+const permissionConfirmed=document.getElementById("permissionConfirmed").checked;
+const rightsConfirmation=document.getElementById("rightsConfirmation").checked;
+
+if(!filmTitle||!creatorName||!synopsis||!filmLink){
+message("Missing information","Please complete all required fields.");return;
+}
+if(!permissionConfirmed||!rightsConfirmation){
+message("Confirmation required","Please confirm that you have permission and the necessary rights to submit this film.");return;
+}
+try{
+const parsedUrl=new URL(filmLink);
+if(!/^https?:$/.test(parsedUrl.protocol))throw new Error("Invalid link");
+}catch(error){
+message("Invalid film link","Please enter a valid https:// or http:// film link.");return;
+}
+
+const button=document.getElementById("submitFilmButton");
+const status=document.getElementById("filmmakerSubmissionStatus");
+try{
+button.disabled=true;button.textContent="Submitting...";
+await db.collection("filmmakerSubmissions").add({
+filmTitle,creatorName,category,synopsis,filmLink,
+permissionConfirmed:true,rightsConfirmation:true,
+submittedBy:user.uid,status:"pending",
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+event.target.reset();
+status.style.display="block";
+status.textContent="Your film has been submitted successfully and is Pending review. Submission does not guarantee acceptance or revenue sharing. A separate written agreement is required before any film is published.";
+}catch(error){
+console.error("Filmmaker submission error:",error);
+message("Submission failed",firebaseErrorMessage(error));
+}finally{
+button.disabled=false;
+button.textContent="Submit Film for Review";
+}
+}
+document.getElementById("filmmakerForm").addEventListener("submit",submitFilmmakerForm);
+
+async function loadFilmmakerSubmissions(){
+const list=document.getElementById("filmmakerReviewList");
+const status=document.getElementById("filmmakerReviewStatus");
+if(!list||!status)return;
+const user=auth.currentUser;
+await checkUserRole(user);
+if(currentRole!=="owner"&&currentRole!=="admin"){
+status.textContent="Staff access required.";list.innerHTML="";return;
+}
+status.textContent="Loading filmmaker submissions...";
+list.innerHTML="";
+try{
+const snapshot=await db.collection("filmmakerSubmissions").get();
+if(snapshot.empty){
+status.textContent="No filmmaker submissions have been received yet.";return;
+}
+const docs=snapshot.docs.sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0));
+status.textContent=docs.length+" submission(s) found.";
+list.innerHTML=docs.map(doc=>{
+const d=doc.data()||{};
+const link=/^https?:\/\//i.test(d.filmLink||"")?d.filmLink:"#";
+const state=["pending","approved","rejected"].includes(d.status)?d.status:"pending";
+return `<div class="filmmaker-card">
+<strong>${safe(d.filmTitle)}</strong>
+<p><b>Creator:</b> ${safe(d.creatorName)}<br><b>Category:</b> ${safe(d.category)}<br><b>Status:</b> ${safe(state.toUpperCase())}<br><b>Account UID:</b> ${safe(d.submittedBy)}</p>
+<p>${safe(d.synopsis)}</p>
+<p><b>Film link:</b> <a href="${safe(link)}" target="_blank" rel="noopener noreferrer">${safe(d.filmLink)}</a></p>
+<div class="admin-actions">
+<button onclick="setSubmissionStatus('${safe(doc.id)}','pending')">Pending</button>
+<button style="background:#287a43" onclick="setSubmissionStatus('${safe(doc.id)}','approved')">Approve</button>
+<button style="background:#a52b2b" onclick="setSubmissionStatus('${safe(doc.id)}','rejected')">Reject</button>
+</div></div>`;
+}).join("");
+}catch(error){
+console.error("Filmmaker review load error:",error);
+status.textContent="Could not load submissions: "+firebaseErrorMessage(error);
+}
+}
+async function setSubmissionStatus(id,statusValue){
+if(!["pending","approved","rejected"].includes(statusValue))return;
+await checkUserRole(auth.currentUser);
+if(currentRole!=="owner"&&currentRole!=="admin"){
+message("Access denied","Only approved staff can review submissions.");return;
+}
+try{
+await db.collection("filmmakerSubmissions").doc(id).update({status:statusValue});
+document.getElementById("filmmakerReviewStatus").textContent="Submission status updated to "+statusValue+".";
+await loadFilmmakerSubmissions();
+}catch(error){console.error(error);message("Update failed",firebaseErrorMessage(error))}
+}
+
+/* OWNER-ONLY ADMIN MANAGEMENT */
+async function loadAdministrators(){
+const list=document.getElementById("approvedAdminList");
+if(!list)return;
+if(!auth.currentUser||auth.currentUser.uid!==OWNER_UID||currentRole!=="owner"){
+list.innerHTML="<p style='color:#ffb8b8'>Owner access required.</p>";return;
+}
+list.innerHTML="<p style='color:#aaa'>Loading approved administrators...</p>";
+try{
+const snapshot=await db.collection("admins").get();
+const admins=snapshot.docs.filter(doc=>doc.id!==OWNER_UID);
+if(!admins.length){
+list.innerHTML="<p style='color:#aaa;font-size:13px'>No additional administrators have been approved.</p>";return;
+}
+list.innerHTML=admins.map(doc=>{
+const data=doc.data()||{};
+return `<div class="admin-user">
+<div><strong>${safe(data.label||"Administrator")}</strong><br><small>${safe(doc.id)}</small></div>
+<button style="background:#a52b2b" onclick="removeAdministrator('${safe(doc.id)}')">Remove</button>
+</div>`;
+}).join("");
+}catch(error){
+console.error(error);
+list.innerHTML="<p style='color:#ffb8b8'>Could not load administrators: "+safe(firebaseErrorMessage(error))+"</p>";
+}
+}
+async function approveAdministrator(){
+const user=auth.currentUser;
+if(!user||user.uid!==OWNER_UID||currentRole!=="owner"){
+message("Owner only","Only the ZedFlix owner can approve administrators.");return;
+}
+const uid=document.getElementById("newAdminUid").value.trim();
+const label=document.getElementById("newAdminLabel").value.trim();
+const button=document.getElementById("approveAdminButton");
+const status=document.getElementById("adminManagementStatus");
+if(!/^[A-Za-z0-9_-]{10,128}$/.test(uid)){
+status.textContent="Enter a valid Firebase Account ID (UID).";return;
+}
+if(uid===OWNER_UID){
+status.textContent="The owner account cannot be added as another administrator.";return;
+}
+try{
+button.disabled=true;status.textContent="Checking account...";
+const account=await db.collection("users").doc(uid).get();
+if(!account.exists){
+status.textContent="No ZedFlix user profile was found for that UID. Ask the person to create an account and check their Account ID.";
+return;
+}
+const existing=await db.collection("admins").doc(uid).get();
+if(existing.exists){
+status.textContent="This account is already an approved administrator.";return;
+}
+await db.collection("admins").doc(uid).set({
+uid,label:label||account.data().email||"ZedFlix Administrator",
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:OWNER_UID
+});
+document.getElementById("newAdminUid").value="";
+document.getElementById("newAdminLabel").value="";
+status.textContent="Administrator approved successfully.";
+await loadAdministrators();
+}catch(error){
+console.error(error);status.textContent=firebaseErrorMessage(error);
+}finally{button.disabled=false}
+}
+async function removeAdministrator(uid){
+const user=auth.currentUser;
+if(!user||user.uid!==OWNER_UID||currentRole!=="owner"){
+message("Owner only","Only the ZedFlix owner can remove administrators.");return;
+}
+if(!confirm("Remove this administrator? They will lose administrator access."))return;
+try{
+await db.collection("admins").doc(uid).delete();
+document.getElementById("adminManagementStatus").textContent="Administrator removed successfully.";
+await loadAdministrators();
+}catch(error){
+console.error(error);
+document.getElementById("adminManagementStatus").textContent=firebaseErrorMessage(error);
+}
+}
+
+/* MOVIE RECOVERY */
+function renderRecovery(){
+const status=document.getElementById("recoveryStatus");
+const list=document.getElementById("recoveryList");
+const button=document.getElementById("restoreButton");
+if(!status||!list||!button)return;
+const missing=recoveryMovies.filter(m=>m.id&&!remoteMovieIds.has(String(m.id)));
+status.textContent="Local backup: "+recoveryMovies.length+" movie(s). Missing from Firebase: "+missing.length+".";
+list.innerHTML=missing.length
+?missing.map(m=>`<div class="recovery-item">${safe(m.title)} — ${safe(m.category)} (${safe(m.year)})</div>`).join("")
+:"No additional local movies are waiting to be restored.";
+button.disabled=!missing.length||currentRole!=="owner"||!databaseConnected;
+if(currentRole!=="owner")button.textContent="Owner account required to restore";
+else if(!databaseConnected)button.textContent="Waiting for Firebase connection";
+else button.textContent="Restore "+missing.length+" Missing Movie(s) to Firebase";
+}
+async function restoreLocalMovies(){
+const user=auth.currentUser;
+if(!user||user.uid!==OWNER_UID){
+message("Owner only","Only the ZedFlix owner can restore movies.");return;
+}
+if(!databaseConnected){
+message("Database unavailable","Wait until Firebase connects, then try again.");return;
+}
+const missing=recoveryMovies.filter(m=>m.id&&!remoteMovieIds.has(String(m.id)));
+if(!missing.length){
+message("Nothing to restore","There are no missing local movies in this backup.");return;
+}
+if(!confirm("Restore "+missing.length+" missing movie(s) to Firebase? Existing Firebase documents will not be overwritten."))return;
+const button=document.getElementById("restoreButton");
+button.disabled=true;
+try{
+const batch=db.batch();let count=0,skipped=0;
+for(const original of missing){
+const movie=normalizeMovie(original,original.id);
+const id=String(movie.id).replaceAll("/","-");
+if(remoteMovieIds.has(id)){skipped++;continue}
+const copy={...movie,id};
+if(JSON.stringify(copy).length>850000){skipped++;continue}
+batch.set(db.collection("movies").doc(id),copy);count++;
+}
+if(count===0){
+message("Nothing restored","All backup entries already exist or are too large.");return;
+}
+await batch.commit();
+message("Restore submitted",count+" movie(s) have been sent to Firebase. The movie list will refresh automatically. "+skipped+" skipped.");
+}catch(error){
+console.error(error);message("Restore failed",firebaseErrorMessage(error));
+}finally{renderRecovery()}
+}
+
+/* POSTER UPLOAD */
+document.getElementById("posterFile").addEventListener("change",function(){
+const file=this.files[0];
+if(!file)return;
+if(file.size>500000){
+message("Image too large","Please choose a poster smaller than 500 KB.");
+this.value="";return;
+}
+const reader=new FileReader();
+reader.onload=()=>{uploadedPoster=reader.result};
+reader.readAsDataURL(file);
+});
+
+/* VIDEO VALIDATION */
+document.getElementById("videoFile").addEventListener("change",function(){
+const file=this.files[0];
+const status=document.getElementById("videoUploadStatus");
+const progress=document.getElementById("videoUploadProgress");
+const bar=document.getElementById("videoUploadBar");
+if(!file){status.textContent="";return}
+const extension=(file.name.split(".").pop()||"").toLowerCase();
+const allowedTypes=["video/mp4","video/quicktime","video/webm"];
+const allowedExtensions=["mp4","mov","webm"];
+if(!allowedTypes.includes(file.type)&&!allowedExtensions.includes(extension)){
+message("Unsupported video","Please choose an MP4, MOV or WebM video.");
+this.value="";status.textContent="";return;
+}
+if(file.size>CLOUDINARY_MAX_VIDEO_BYTES){
+message("Video too large","This app currently accepts videos up to 50 MB. Choose a smaller authorised video.");
+this.value="";status.textContent="";return;
+}
+progress.style.display="none";bar.style.width="0%";
+status.textContent="Selected: "+file.name+" ("+(file.size/1024/1024).toFixed(1)+" MB)";
+});
+
+/* SAVE MOVIE */
+document.getElementById("movieForm").addEventListener("submit",async function(event){
+event.preventDefault();
+const user=auth.currentUser;
+if(!user){message("Login required","Please log in first.");return}
+await checkUserRole(user);
+if(currentRole!=="owner"&&currentRole!=="admin"){
+message("Access denied","You are not authorised to manage movies.");return;
+}
+if(!databaseConnected){
+message("Database unavailable","Check your internet connection and try again.");return;
+}
+const id=document.getElementById("editId").value;
+const old=id?movieById(id):null;
+const videoFile=document.getElementById("videoFile").files[0]||null;
+if(videoFile){
+const extension=(videoFile.name.split(".").pop()||"").toLowerCase();
+const allowedTypes=["video/mp4","video/quicktime","video/webm"];
+const allowedExtensions=["mp4","mov","webm"];
+if(!allowedTypes.includes(videoFile.type)&&!allowedExtensions.includes(extension)){
+message("Unsupported video","Please choose an MP4, MOV or WebM video.");return;
+}
+if(videoFile.size>CLOUDINARY_MAX_VIDEO_BYTES){
+message("Video too large","The selected video is larger than 50 MB.");return;
+}
+}
+const movie={
+id:id||"m"+Date.now(),
+title:document.getElementById("title").value.trim(),
+category:document.getElementById("category").value,
+year:document.getElementById("year").value,
+duration:document.getElementById("duration").value.trim(),
+rating:document.getElementById("rating").value.trim(),
+accessPlan:document.getElementById("accessPlan").value,
+poster:uploadedPoster||document.getElementById("poster").value.trim()||(old?old.poster:""),
+description:document.getElementById("description").value.trim(),
+videoUrl:document.getElementById("videoUrl").value.trim()||(old?old.videoUrl:""),
+dateAdded:old?(old.dateAdded||Date.now()):Date.now()
+};
+if(!movie.poster){
+message("Poster needed","Please add a poster image URL or choose an image from your phone.");return;
+}
+if(JSON.stringify(movie).length>950000){
+message("Movie data too large","Choose a smaller poster image.");return;
+}
+const saveButton=document.getElementById("saveMovie");
+const originalText=old?"Update Movie Online":"Save Movie Online";
+try{
+saveButton.disabled=true;
+if(videoFile){
+saveButton.textContent="Uploading video...";
+movie.videoUrl=await uploadVideoToCloudinary(videoFile);
+}
+saveButton.textContent="Saving movie online...";
+await db.collection("movies").doc(movie.id).set(movie);
+resetForm();
+message("Movie saved online",videoFile?"Your movie and uploaded video have been saved.":"Your movie has been saved to Firebase.");
+}catch(error){
+console.error(error);
+message("Could not save movie",error.message||firebaseErrorMessage(error));
+}finally{
+saveButton.disabled=false;
+saveButton.textContent=originalText;
+}
+});
+
+function editMovie(id){
+const m=movieById(id);
+if(!m)return;
+document.getElementById("editId").value=m.id;
+document.getElementById("title").value=m.title;
+document.getElementById("category").value=m.category;
+document.getElementById("year").value=m.year;
+document.getElementById("duration").value=m.duration||"";
+document.getElementById("rating").value=m.rating||"";
+document.getElementById("accessPlan").value=m.accessPlan||"free";
+document.getElementById("poster").value=String(m.poster||"").startsWith("data:")?"":m.poster;
+document.getElementById("description").value=m.description||"";
+document.getElementById("videoUrl").value=m.videoUrl||"";
+document.getElementById("videoFile").value="";
+document.getElementById("videoUploadStatus").textContent="Existing video URL retained unless replaced.";
+document.getElementById("videoUploadProgress").style.display="none";
+document.getElementById("videoUploadBar").style.width="0%";
+uploadedPoster=String(m.poster||"").startsWith("data:")?m.poster:"";
+document.getElementById("formHeading").textContent="✏️ Edit Movie";
+document.getElementById("saveMovie").textContent="Update Movie Online";
+document.getElementById("movieForm").scrollIntoView({behavior:"smooth"});
+}
+async function deleteMovie(id){
+const movie=movieById(id);
+if(!movie||!confirm("Delete "+movie.title+" from ZedFlix for everyone?"))return;
+const user=auth.currentUser;
+if(!user){message("Login required","Please log in first.");return}
+await checkUserRole(user);
+if(currentRole!=="owner"&&currentRole!=="admin"){
+message("Access denied","You are not authorised to delete movies.");return;
+}
+try{
+await db.collection("movies").doc(String(id)).delete();
+saveMyList(getMyList().filter(item=>String(item)!==String(id)));
+const progress=getProgress();
+delete progress[id];
+saveProgress(progress);
+message("Movie deleted","The movie has been removed from the online catalogue.");
+}catch(error){console.error(error);message("Delete failed",firebaseErrorMessage(error))}
+}
+function resetForm(){
+document.getElementById("movieForm").reset();
+document.getElementById("editId").value="";
+document.getElementById("year").value="2026";
+document.getElementById("accessPlan").value="free";
+document.getElementById("formHeading").textContent="➕ Add New Movie";
+document.getElementById("saveMovie").textContent="Save Movie Online";
+document.getElementById("posterFile").value="";
+document.getElementById("videoFile").value="";
+document.getElementById("videoUploadStatus").textContent="";
+document.getElementById("videoUploadProgress").style.display="none";
+document.getElementById("videoUploadBar").style.width="0%";
+uploadedPoster="";
+}
+
+/* MODALS AND STARTUP */
+function message(title,text){
+document.getElementById("messageTitle").textContent=title;
+document.getElementById("messageText").textContent=text;
+document.getElementById("messageModal").classList.add("show");
+}
+function closeModal(id){
+document.getElementById(id).classList.remove("show");
+if(id==="adminModal")render();
+}
+["movieModal","adminModal","messageModal","accountModal"].forEach(id=>{
+document.getElementById(id).addEventListener("click",e=>{
+if(e.target.id===id)closeModal(id);
+});
+});
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape"){
+["movieModal","adminModal","messageModal","accountModal"].forEach(closeModal);
+if(document.getElementById("playerModal").classList.contains("show"))closePlayer();
+if(document.getElementById("videoAdModal").classList.contains("show"))finishAd();
+}
+});
+window.addEventListener("storage",e=>{
+if(e.key===MOVIE_KEY)render();
+});
+
+movies=loadMovies();
+render();
+attachVideoProgress(document.getElementById("mainVideo"));
+startMovieSync();
+renderRecovery();
+</script>
+</body>
+</html>
